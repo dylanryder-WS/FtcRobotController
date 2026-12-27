@@ -60,7 +60,7 @@ import com.qualcomm.robotcore.hardware.ColorSensor;
  */
 
 @TeleOp(name = "Ryder's Teleop", group = "StarterBot")
-@Disabled
+//@Disabled
 public class BioBuzzStarterbotTeleopMecanum extends OpMode {
 
     // Declare OpMode members.
