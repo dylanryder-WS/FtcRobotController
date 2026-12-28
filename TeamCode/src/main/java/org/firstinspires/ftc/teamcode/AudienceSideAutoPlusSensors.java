@@ -29,8 +29,8 @@ public class AudienceSideAutoPlusSensors extends LinearOpMode {
     /*
     Confirgurables for Panels
      */
-    public static int turnIncrement = -1; // rotation for parking
-    public static long launchDuration = 0; // hard-coded launch time
+    public static int turnIncrement = -1; // Rotation for parking
+    public static long launchDuration = 6; // Hard-coded launch time in WHOLE SECONDS (6 is pretty good)
     public static double crawlPower = -0.25;
     public static int crawlTime = 7;
 
@@ -226,7 +226,7 @@ public class AudienceSideAutoPlusSensors extends LinearOpMode {
         // MOVE TOWARD PARKING ZONE
         bot.backward(12);
         bot.strafeRight(30);
-        bot.backward(24*3.5);
+        bot.backward(24*3);
 
 
         // TURN with IMU heading to point the robot's distance sensor to wall
@@ -244,20 +244,33 @@ public class AudienceSideAutoPlusSensors extends LinearOpMode {
 
             voltage = rearDistance.getVoltage();
             distanceInches = MIN_INCHES + ((voltage - MIN_VOLTAGE) / (MAX_VOLTAGE - MIN_VOLTAGE)) * (MAX_INCHES - MIN_INCHES);
+
             /*
-             * Send calculated power to wheels
+             * Send OpenLoop commands to travel to wall
+             * (it seems like 6 or less inches as
+             * input is too little to make it move at all
+
+            bot.backward(7);
+            bot.forward(3);
+             */
+
+
+            /*
+             * Send incremental power to wheels
              */
             leftFrontDrive.setPower(crawlPower);
             rightFrontDrive.setPower(crawlPower);
             leftBackDrive.setPower(crawlPower);
             rightBackDrive.setPower(crawlPower);
 
+
+
         }
 
         // CRAWL towards the red/blue tape using the color sensor to stop
         redValue = tapeColorSensor.red();
         blueValue = tapeColorSensor.blue();
-        while (opModeIsActive() && (blueValue < 400 || redValue < 400) ) {
+        while (opModeIsActive() && (blueValue < 400 && redValue < 400) ) {
             blueValue = tapeColorSensor.blue();
             redValue = tapeColorSensor.red();
 
@@ -296,11 +309,9 @@ public class AudienceSideAutoPlusSensors extends LinearOpMode {
             rgbLight.setPosition(LED_GREEN);
             windmillServo.setPower(1); // Feed impeller forward
             intakePower -= 0.5;
-        } else { // Target not reached -> Set light to Solid Red
-            rgbLight.setPosition(LED_RED);
-            windmillServo.setPower(0);
         }
          */
+
 
         windmillServo.setPower(1);
         intakePower -= 0.5;
