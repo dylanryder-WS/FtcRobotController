@@ -43,6 +43,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import com.qualcomm.robotcore.hardware.AnalogInput; // Swyft Ranger Sensor
 import com.qualcomm.hardware.rev.RevColorSensorV3; // REV color sensor
 import com.qualcomm.robotcore.hardware.ColorSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot with Mecanum
@@ -59,7 +60,7 @@ import com.qualcomm.robotcore.hardware.ColorSensor;
  * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
  */
 
-@TeleOp(name = "Ryder's Teleop", group = "StarterBot")
+@TeleOp(name = "Ryder's 1P Teleop", group = "StarterBot")
 //@Disabled
 public class BioBuzzStarterbotTeleopMecanum extends OpMode {
 
@@ -76,7 +77,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
     private Servo rgbLight;
     private VoltageSensor controlHubVoltageSensor;
     private IMU imu;
-    private DistanceSensor hopperDistance; // REV 2m distance sensor in the hopper to detect pollen
+    private DistanceSensor intakeDistance; // REV 2m distance sensor in the intake to detect pollen
     private AnalogInput rearDistance; // Swyft ranger LIDAR sensor at back of robot to detect field wall
     //private NormalizedColorSensor tapeColorSensor =
     private ColorSensor tapeColorSensor; // REV color sensor pointed at the field mats to detect color tape for parking
@@ -150,7 +151,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         leftIntakeServo = hardwareMap.get(CRServo.class, "leftIntakeServo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "rightIntakeServo");
         rgbLight = hardwareMap.get(Servo.class, "rgbShooterStatusLight");
-        hopperDistance = hardwareMap.get(DistanceSensor.class, "hopperDistanceSensor");
+        intakeDistance = hardwareMap.get(DistanceSensor.class, "intakeDistanceSensor");
         rearDistance = hardwareMap.get(AnalogInput.class, "backDistanceSensor");
         tapeColorSensor = hardwareMap.get(RevColorSensorV3.class, "revColorSensor");
         //floodgateSensor = hardwareMap.get(AnalogInput.class, "floodgateCurrent");
@@ -303,13 +304,25 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         telemetry.addLine("Press Y on Gamepad 1 to reset heading to 0");
         telemetry.addLine();
 
-        // Read the Hopper distance in inches, hopefully detecting pollen
-        double distanceInInches = hopperDistance.getDistance(DistanceUnit.INCH); // Format to 2 decimal places and send to the Driver Hub
-        telemetry.addData("Hopper Distance (in)", "%.2f", distanceInInches);
-        if (distanceInInches <=6) {
-            telemetry.addLine("Hopper LOADED!");
+        // Read the Intake distance sensor in inches, hopefully detecting pollen
+        double distanceInInches = intakeDistance.getDistance(DistanceUnit.INCH); // Format to 2 decimal places and send to the Driver Hub
+        telemetry.addData("Intake Distance (in)", "%.2f", distanceInInches);
+
+        // Run the intake for 2 seconds when pollen is detected
+        ElapsedTime autoIntakeTimer = new ElapsedTime();
+        if (distanceInInches <=9) {
+            telemetry.addLine("AUTO Intake!");
+
+            autoIntakeTimer.reset();
+            while (autoIntakeTimer.seconds() <= 1.5) {
+                intake.setPower(-1);
+                leftIntakeServo.setPower(-1);
+                rightIntakeServo.setPower(-1);
+            }
+
+
         } else {
-            telemetry.addLine("Hopper EMPTY?");
+            telemetry.addLine("Intake CLEAR.");
         }
         telemetry.addLine();
 

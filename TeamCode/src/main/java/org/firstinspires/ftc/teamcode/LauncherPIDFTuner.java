@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.gamepad.PanelsGamepad;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -8,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
@@ -27,10 +29,10 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 public class LauncherPIDFTuner extends OpMode {
 
     // --- Live-tunable parameters via Panels ---
-    public static double kP = 0.0;
+    public static double kP = 70.0;  // tuned 12/28/26
     public static double kI = 0.0;
     public static double kD = 0.0;
-    public static double kF = 12.3; // Starting estimate for 1:1 Yellow Jacket motor
+    public static double kF = 12.8; // Starting estimate for 1:1 Yellow Jacket motor (tuned 12/28/26)
 
     public static double targetVelocity = 1120.0;   // ticks/sec (~2680 RPM)
     public static double feedThresholdOffset = 75.0; // Allow feeding above (targetVelocity - offset)
@@ -81,8 +83,11 @@ public class LauncherPIDFTuner extends OpMode {
         // Update motor PIDF coefficients live when changed in Panels
         applyPIDFIfChanged();
 
+        // Combined gamepad (physical gamepad1 + web gamepad from panels.bylazar.com)
+        Gamepad activeGamepad = PanelsGamepad.INSTANCE.getFirstManager().asCombinedFTCGamepad(gamepad1);
+
         // Launcher control
-        boolean spinRequested = gamepad1.right_bumper;
+        boolean spinRequested = activeGamepad.right_bumper;
         double commandedTarget = spinRequested ? targetVelocity : 0.0;
         launcher.setVelocity(commandedTarget);
 
@@ -94,8 +99,8 @@ public class LauncherPIDFTuner extends OpMode {
 
         // Feeder control (velocity-gated rapid shooting)
         boolean readyToFeed = spinRequested && (actualVelocity >= minFeedVelocity);
-        boolean feedRequested = gamepad1.right_trigger > 0.5;
-        boolean forceFeed = gamepad1.a;
+        boolean feedRequested = activeGamepad.right_trigger > 0.5;
+        boolean forceFeed = activeGamepad.a;
 
         if (windmill != null) {
             if ((feedRequested && readyToFeed) || forceFeed) {

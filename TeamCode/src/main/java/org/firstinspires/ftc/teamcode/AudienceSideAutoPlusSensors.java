@@ -138,7 +138,7 @@ public class AudienceSideAutoPlusSensors extends LinearOpMode {
 
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
+        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(70, 0, 0, 12.8)); // tuned 12/28/26
 
         /*
          * set Feeders to an initial value to initialize the servo controller
